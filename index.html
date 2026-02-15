@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wedding Invitation Book</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:wght@400;700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Playfair Display', serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            overflow: auto;
+            position: relative;
+        }
+
+        /* Animated background particles */
+        body::before,
+        body::after {
+            content: '';
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            opacity: 0.3;
+            animation: float 20s infinite;
+        }
+
+        body::before {
+            background: radial-gradient(circle, #ff9a9e, transparent);
+            top: 10%;
+            left: 10%;
+        }
+
+        body::after {
+            background: radial-gradient(circle, #fad0c4, transparent);
+            bottom: 10%;
+            right: 10%;
+            animation-delay: -10s;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translate(0, 0) scale(1);
+            }
+
+            33% {
+                transform: translate(50px, -50px) scale(1.1);
+            }
+
+            66% {
+                transform: translate(-30px, 30px) scale(0.9);
+            }
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+        }
+
+        /* .card-wrapper {
+            position: relative;
+            width: 1200px;
+            height: 100vh;
+            margin: 0 auto;
+            perspective: 1800px;
+        } */
+        .card-wrapper {
+            width: 95vw;
+            max-width: 500px;
+            height: 50vh;
+            perspective: 1500px;
+            margin: auto;
+        }
+
+        .card {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+            transform-style: preserve-3d;
+        }
+
+        .card-inner {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow:
+                0 20px 60px rgba(0, 0, 0, 0.3),
+                0 0 0 3px #d4a574,
+                inset 0 0 30px rgba(255, 255, 255, 0.2);
+            transition: all 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .card-inner img {
+            overflow: auto;
+            width: 100%;
+            height: auto;
+            object-fit: contain;
+            filter: brightness(1.05) contrast(1.1);
+        }
+
+        /* Decorative corners */
+        .card-inner::before,
+        .card-inner::after {
+            content: '';
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            border: 3px solid rgba(212, 165, 116, 0.6);
+            z-index: 5;
+            pointer-events: none;
+        }
+
+        .card-inner::before {
+            top: 20px;
+            left: 20px;
+            border-right: none;
+            border-bottom: none;
+            border-radius: 15px 0 0 0;
+        }
+
+        .card-inner::after {
+            bottom: 20px;
+            right: 20px;
+            border-left: none;
+            border-top: none;
+            border-radius: 0 0 15px 0;
+        }
+
+        /* Cover decoration overlay */
+        .cover-decoration {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            background: radial-gradient(circle at 30% 30%,
+                    rgba(255, 255, 255, 0.15),
+                    transparent 60%);
+            mix-blend-mode: overlay;
+            z-index: 3;
+        }
+
+        /* Shimmer effect */
+        @keyframes shimmer {
+            0% {
+                background-position: -1000px 0;
+            }
+
+            100% {
+                background-position: 1000px 0;
+            }
+        }
+
+        .card-inner::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg,
+                    transparent,
+                    rgba(255, 255, 255, 0.3),
+                    transparent);
+            background-size: 200% 100%;
+            animation: shimmer 4s infinite;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        /* Flip animation */
+        .card.flipping {
+            animation: flip 0.8s ease-in-out;
+        }
+
+        @keyframes flip {
+            0% {
+                transform: rotateY(0deg) scale(1);
+            }
+
+            50% {
+                transform: rotateY(90deg) scale(0.95);
+            }
+
+            100% {
+                transform: rotateY(0deg) scale(1);
+            }
+        }
+
+        /* Page indicator */
+        .page-indicator {
+            position: absolute;
+            top: -60px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: 'Playfair Display', serif;
+            font-size: 22px;
+            color: rgba(139, 111, 71, 0.9);
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(255, 255, 255, 0.8);
+        }
+
+        /* Instructions */
+        .instructions {
+            margin-top: 40px;
+            font-family: 'Great Vibes', cursive;
+            font-size: 28px;
+            color: rgba(139, 111, 71, 0.8);
+            text-align: center;
+            text-shadow: 2px 2px 4px rgba(255, 255, 255, 0.8);
+            animation: fadeInOut 3s ease-in-out infinite;
+        }
+
+        @keyframes fadeInOut {
+
+            0%,
+            100% {
+                opacity: 0.5;
+            }
+
+            50% {
+                opacity: 1;
+            }
+        }
+
+        /* Touch indicator */
+        .touch-hint {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 60px;
+            border: 3px solid rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            background: rgba(212, 165, 116, 0.3);
+            backdrop-filter: blur(10px);
+            animation: pulse 2s ease-in-out infinite;
+            pointer-events: none;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .touch-hint::after {
+            content: '👆';
+            font-size: 28px;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                transform: translateX(-50%) scale(1);
+                opacity: 0.7;
+            }
+
+            50% {
+                transform: translateX(-50%) scale(1.15);
+                opacity: 1;
+            }
+        }
+
+        /* Shadow beneath card */
+        .card-shadow {
+            position: absolute;
+            bottom: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 500px;
+            height: 50px;
+            background: radial-gradient(ellipse,
+                    rgba(0, 0, 0, 0.4),
+                    transparent);
+            filter: blur(25px);
+            animation: shadowPulse 3s ease-in-out infinite;
+            z-index: -1;
+        }
+
+        @keyframes shadowPulse {
+
+            0%,
+            100% {
+                opacity: 0.4;
+                transform: translateX(-50%) scale(1);
+            }
+
+            50% {
+                opacity: 0.6;
+                transform: translateX(-50%) scale(1.05);
+            }
+        }
+
+        /* Responsive design */
+        @media (max-width: 650px) {
+            .card-wrapper {
+                width: 90vw;
+                height: calc(90vw * 1.33);
+                max-height: 85vh;
+            }
+
+            .page-indicator {
+                font-size: 18px;
+                top: -50px;
+            }
+
+            .instructions {
+                font-size: 22px;
+                margin-top: 30px;
+            }
+
+            .touch-hint {
+                width: 50px;
+                height: 50px;
+            }
+
+            .touch-hint::after {
+                font-size: 24px;
+            }
+
+            .card-inner::before,
+            .card-inner::after {
+                width: 70px;
+                height: 70px;
+            }
+        }
+
+        /* Fade transition for image change */
+        .card-inner.changing {
+            opacity: 0;
+        }
+
+        .card-inner {
+            transition: opacity 0.3s ease;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="card-wrapper">
+            <div class="page-indicator">Page <span id="currentPage">1</span> of 3</div>
+
+            <div class="card" id="card">
+                <div class="card-inner" id="cardInner">
+                    <img id="cardImage" src="img1.jpeg" alt="Wedding Invitation">
+                    <div class="cover-decoration"></div>
+                    <div class="touch-hint"></div>
+                </div>
+            </div>
+
+            <div class="card-shadow"></div>
+        </div>
+
+        <div class="instructions">
+            Tap to see next page ✨
+        </div>
+    </div>
+
+    <script>
+        let currentPage = 1;
+        const totalPages = 3;
+
+        const images = [
+            'img1.jpeg',
+            'img2.jpeg',
+            'img3.jpeg',
+        ];
+
+        const card = document.getElementById('card');
+        const cardInner = document.getElementById('cardInner');
+        const cardImage = document.getElementById('cardImage');
+        const currentPageSpan = document.getElementById('currentPage');
+
+        let isFlipping = false;
+
+        function flipToNextPage() {
+            if (isFlipping) return;
+
+            isFlipping = true;
+
+            // Add flip animation
+            card.classList.add('flipping');
+
+            // Change image in the middle of flip
+            setTimeout(() => {
+                currentPage = (currentPage % totalPages) + 1;
+                cardImage.src = images[currentPage - 1];
+                currentPageSpan.textContent = currentPage;
+            }, 400);
+
+            // Remove flip animation
+            setTimeout(() => {
+                card.classList.remove('flipping');
+                isFlipping = false;
+            }, 800);
+        }
+
+        // Click/Touch event
+        card.addEventListener('click', flipToNextPage);
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter') {
+                e.preventDefault();
+                flipToNextPage();
+            }
+        });
+
+        // Touch swipe support
+        let touchStartX = 0;
+        let touchEndX = 0;
+
+        card.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        }, { passive: true });
+
+        card.addEventListener('touchend', (e) => {
+            touchEndX = e.changedTouches[0].screenX;
+
+            // Only trigger if it's a swipe (not just a tap)
+            if (Math.abs(touchStartX - touchEndX) > 50) {
+                e.preventDefault();
+                flipToNextPage();
+            }
+        }, { passive: false });
+    </script>
+</body>
+
+</html>
